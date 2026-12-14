@@ -1,21 +1,16 @@
 using System.Text;
-using Healthcare.Api.Data;
-using Healthcare.Api.Services;
+using Healthcare.Infrastructure;
+using Healthcare.Infrastructure.Data;
+using Healthcare.Infrastructure.Security;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllers();
+builder.Services.AddInfrastructure(builder.Configuration);
 
-string? connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
-builder.Services.AddDbContext<AppDbContext>(options =>
-    options.UseSqlServer(connectionString));
-
-builder.Services.AddHttpClient<GeminiService>();
-
-string jwtKey = builder.Configuration["Jwt:Key"] ?? "HealthcareAppSimpleJwtSecretKeyForDevelopment2026!";
+string jwtKey = JwtConfiguration.GetRequiredSigningKey(builder.Configuration);
 string jwtIssuer = builder.Configuration["Jwt:Issuer"] ?? "Healthcare.Api";
 string jwtAudience = builder.Configuration["Jwt:Audience"] ?? "Healthcare.Ui";
 

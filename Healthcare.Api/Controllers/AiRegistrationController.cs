@@ -1,5 +1,5 @@
-using Healthcare.Api.Models;
-using Healthcare.Api.Services;
+using Healthcare.Application.DTOs;
+using Healthcare.Application.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -10,9 +10,9 @@ namespace Healthcare.Api.Controllers
     [Authorize(Roles = "Front Desk,Admin")]
     public class AiRegistrationController : ControllerBase
     {
-        private readonly GeminiService _geminiService;
+        private readonly IGeminiService _geminiService;
 
-        public AiRegistrationController(GeminiService geminiService)
+        public AiRegistrationController(IGeminiService geminiService)
         {
             _geminiService = geminiService;
         }
@@ -26,7 +26,6 @@ namespace Healthcare.Api.Controllers
             }
 
             var result = await _geminiService.ExtractPatientInfoAsync(request.Text);
-
             if (!result.Success)
             {
                 return BadRequest(new { message = result.ErrorMessage });
