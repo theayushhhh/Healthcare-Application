@@ -1,0 +1,284 @@
+import { useState } from "react";
+
+function RegistrationForm({
+  formValues,
+  onChange,
+  onSubmit,
+  submitLabel = "Save Patient",
+  submitting = false,
+  ageHint = "",
+  onReset,
+}) {
+  const [errors, setErrors] = useState({});
+
+  function validateForm() {
+    const newErrors = {};
+
+    if (!formValues.firstName.trim()) newErrors.firstName = "First name is required.";
+    if (!formValues.lastName.trim()) newErrors.lastName = "Last name is required.";
+    if (!formValues.dateOfBirth) newErrors.dateOfBirth = "Date of birth is required.";
+    if (!formValues.gender) newErrors.gender = "Gender is required.";
+    if (!formValues.phone.trim()) newErrors.phone = "Phone number is required.";
+    if (formValues.email && formValues.email.trim() && !formValues.email.includes("@")) {
+      newErrors.email = "Please enter a valid email address.";
+    }
+    if (!formValues.address.trim()) newErrors.address = "Address is required.";
+    if (!formValues.city.trim()) newErrors.city = "City is required.";
+    if (!formValues.state.trim()) newErrors.state = "State is required.";
+    if (!formValues.postalCode.trim()) newErrors.postalCode = "Postal code is required.";
+    if (!formValues.emergencyContactName.trim()) {
+      newErrors.emergencyContactName = "Emergency contact name is required.";
+    }
+    if (!formValues.emergencyContactNumber.trim()) {
+      newErrors.emergencyContactNumber = "Emergency contact number is required.";
+    }
+
+    setErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
+  }
+
+  function handleFormSubmit(e) {
+    e.preventDefault();
+    if (validateForm()) {
+      onSubmit();
+    }
+  }
+
+  return (
+    <form onSubmit={handleFormSubmit} noValidate>
+      <div className="form-section">
+        <h3 className="form-section-title">Patient Personal Information</h3>
+        <div className="form-grid">
+          <div className="form-group">
+            <label className="form-label">
+              First Name <span className="required-star">*</span>
+            </label>
+            <input
+              type="text"
+              name="firstName"
+              className="form-input"
+              value={formValues.firstName}
+              onChange={onChange}
+              placeholder="Enter first name"
+            />
+            {errors.firstName && <span className="field-error">{errors.firstName}</span>}
+          </div>
+
+          <div className="form-group">
+            <label className="form-label">
+              Last Name <span className="required-star">*</span>
+            </label>
+            <input
+              type="text"
+              name="lastName"
+              className="form-input"
+              value={formValues.lastName}
+              onChange={onChange}
+              placeholder="Enter last name"
+            />
+            {errors.lastName && <span className="field-error">{errors.lastName}</span>}
+          </div>
+
+          <div className="form-group">
+            <label className="form-label">
+              Date of Birth <span className="required-star">*</span>
+            </label>
+            <input
+              type="date"
+              name="dateOfBirth"
+              className="form-input"
+              value={formValues.dateOfBirth}
+              onChange={onChange}
+            />
+            {ageHint && (
+              <span className="field-hint">
+                AI detected age: {ageHint} years. Please confirm exact Date of Birth.
+              </span>
+            )}
+            {errors.dateOfBirth && (
+              <span className="field-error">{errors.dateOfBirth}</span>
+            )}
+          </div>
+
+          <div className="form-group">
+            <label className="form-label">
+              Gender <span className="required-star">*</span>
+            </label>
+            <select
+              name="gender"
+              className="form-select"
+              value={formValues.gender}
+              onChange={onChange}
+            >
+              <option value="">Select gender</option>
+              <option value="Male">Male</option>
+              <option value="Female">Female</option>
+              <option value="Other">Other</option>
+            </select>
+            {errors.gender && <span className="field-error">{errors.gender}</span>}
+          </div>
+        </div>
+      </div>
+
+      <div className="form-section">
+        <h3 className="form-section-title">Contact Information</h3>
+        <div className="form-grid">
+          <div className="form-group">
+            <label className="form-label">
+              Phone <span className="required-star">*</span>
+            </label>
+            <input
+              type="text"
+              name="phone"
+              className="form-input"
+              value={formValues.phone}
+              onChange={onChange}
+              placeholder="Enter phone number"
+            />
+            {errors.phone && <span className="field-error">{errors.phone}</span>}
+          </div>
+
+          <div className="form-group">
+            <label className="form-label">Email</label>
+            <input
+              type="email"
+              name="email"
+              className="form-input"
+              value={formValues.email}
+              onChange={onChange}
+              placeholder="Enter email address (optional)"
+            />
+            {errors.email && <span className="field-error">{errors.email}</span>}
+          </div>
+        </div>
+      </div>
+
+      <div className="form-section">
+        <h3 className="form-section-title">Address Information</h3>
+        <div className="form-grid">
+          <div className="form-group full-width">
+            <label className="form-label">
+              Address <span className="required-star">*</span>
+            </label>
+            <input
+              type="text"
+              name="address"
+              className="form-input"
+              value={formValues.address}
+              onChange={onChange}
+              placeholder="Street address"
+            />
+            {errors.address && <span className="field-error">{errors.address}</span>}
+          </div>
+
+          <div className="form-group">
+            <label className="form-label">
+              City <span className="required-star">*</span>
+            </label>
+            <input
+              type="text"
+              name="city"
+              className="form-input"
+              value={formValues.city}
+              onChange={onChange}
+              placeholder="City"
+            />
+            {errors.city && <span className="field-error">{errors.city}</span>}
+          </div>
+
+          <div className="form-group">
+            <label className="form-label">
+              State <span className="required-star">*</span>
+            </label>
+            <input
+              type="text"
+              name="state"
+              className="form-input"
+              value={formValues.state}
+              onChange={onChange}
+              placeholder="State"
+            />
+            {errors.state && <span className="field-error">{errors.state}</span>}
+          </div>
+
+          <div className="form-group">
+            <label className="form-label">
+              Postal Code <span className="required-star">*</span>
+            </label>
+            <input
+              type="text"
+              name="postalCode"
+              className="form-input"
+              value={formValues.postalCode}
+              onChange={onChange}
+              placeholder="Postal code"
+            />
+            {errors.postalCode && (
+              <span className="field-error">{errors.postalCode}</span>
+            )}
+          </div>
+        </div>
+      </div>
+
+      <div className="form-section">
+        <h3 className="form-section-title">Emergency Contact Information</h3>
+        <div className="form-grid">
+          <div className="form-group">
+            <label className="form-label">
+              Contact Name <span className="required-star">*</span>
+            </label>
+            <input
+              type="text"
+              name="emergencyContactName"
+              className="form-input"
+              value={formValues.emergencyContactName}
+              onChange={onChange}
+              placeholder="Emergency contact person"
+            />
+            {errors.emergencyContactName && (
+              <span className="field-error">{errors.emergencyContactName}</span>
+            )}
+          </div>
+
+          <div className="form-group">
+            <label className="form-label">
+              Contact Number <span className="required-star">*</span>
+            </label>
+            <input
+              type="text"
+              name="emergencyContactNumber"
+              className="form-input"
+              value={formValues.emergencyContactNumber}
+              onChange={onChange}
+              placeholder="Emergency phone number"
+            />
+            {errors.emergencyContactNumber && (
+              <span className="field-error">{errors.emergencyContactNumber}</span>
+            )}
+          </div>
+        </div>
+      </div>
+
+      <div style={{ display: "flex", gap: "10px" }}>
+        <button type="submit" className="btn btn-primary" disabled={submitting}>
+          {submitting ? "Saving..." : submitLabel}
+        </button>
+        {onReset && (
+          <button
+            type="button"
+            className="btn btn-secondary"
+            onClick={() => {
+              setErrors({});
+              onReset();
+            }}
+            disabled={submitting}
+          >
+            Clear Form
+          </button>
+        )}
+      </div>
+    </form>
+  );
+}
+
+export default RegistrationForm;
