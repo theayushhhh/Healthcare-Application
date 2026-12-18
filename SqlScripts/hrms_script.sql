@@ -35,6 +35,13 @@ BEGIN
 END;
 GO
 
+IF NOT EXISTS (SELECT 1 FROM [hc].[PayrollRuns] WHERE [Month] = N'2026-12')
+BEGIN
+    INSERT INTO [hc].[PayrollRuns] ([Month], [Status])
+    VALUES (N'2026-12', N'draft');
+END;
+GO
+
 CREATE OR ALTER FUNCTION [hc].[fn_CalculateLopDays] (
     @AbsentDays INT,
     @HalfDays   INT

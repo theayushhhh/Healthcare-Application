@@ -4,6 +4,42 @@ FROM (VALUES (N'Admin'), (N'Doctor'), (N'Patient'), (N'Front Desk')) v([Name])
 WHERE NOT EXISTS (SELECT 1 FROM [hc].[Roles] r WHERE r.[Name] = v.[Name]);
 GO
 
+IF NOT EXISTS (SELECT 1 FROM [hc].[Patients] WHERE [PatientCode] = N'PAT-1001')
+BEGIN
+    INSERT INTO [hc].[Patients] (
+        [PatientCode], [FirstName], [LastName], [DateOfBirth], [Gender], [Phone], [Email],
+        [Address], [City], [State], [PostalCode], [EmergencyContactName], [EmergencyContactNumber]
+    )
+    VALUES
+        (N'PAT-1001', N'Aarav', N'Sharma', '1992-05-14', N'Male', N'9876543210', N'aarav.sharma@example.com',
+         N'14 Rajpur Road', N'Dehradun', N'Uttarakhand', N'248001', N'Sunita Sharma', N'9876543211'),
+        (N'PAT-1002', N'Meera', N'Iyer', '1988-11-22', N'Female', N'9820112233', N'meera.iyer@example.com',
+         N'22 MG Road', N'Bengaluru', N'Karnataka', N'560001', N'Karthik Iyer', N'9820112234'),
+        (N'PAT-1003', N'Kabir', N'Singh', '2000-03-09', N'Male', N'9911223344', N'kabir.singh@example.com',
+         N'88 Sector 17', N'Chandigarh', N'Chandigarh', N'160017', N'Harpreet Singh', N'9911223345');
+END;
+GO
+
+IF NOT EXISTS (SELECT 1 FROM [hc].[PreAuthorizations] WHERE [RequestNumber] = N'PA-1001')
+BEGIN
+    INSERT INTO [hc].[PreAuthorizations] (
+        [RequestNumber], [PatientId], [InsuranceProvider], [PolicyNumber], [MemberId],
+        [DiagnosisInformation], [RequestedProcedure], [AdditionalNotes], [Status]
+    )
+    SELECT N'PA-1001', p.[Id], N'Star Health Insurance', N'SH-88990011', N'MEM-44551',
+           N'Persistent knee pain - suspected meniscus tear', N'MRI Knee Joint', N'Patient scheduled for orthopedic review', N'Pending'
+    FROM [hc].[Patients] p WHERE p.[PatientCode] = N'PAT-1001';
+
+    INSERT INTO [hc].[PreAuthorizations] (
+        [RequestNumber], [PatientId], [InsuranceProvider], [PolicyNumber], [MemberId],
+        [DiagnosisInformation], [RequestedProcedure], [AdditionalNotes], [Status]
+    )
+    SELECT N'PA-1002', p.[Id], N'HDFC ERGO Health', N'HE-55667788', N'MEM-77882',
+           N'Chest discomfort during exertion', N'2D Echocardiogram & Stress Test', N'Urgent cardiology evaluation requested', N'Approved'
+    FROM [hc].[Patients] p WHERE p.[PatientCode] = N'PAT-1002';
+END;
+GO
+
 CREATE OR ALTER FUNCTION [hc].[fn_GetPatientFullName] (
     @FirstName NVARCHAR(80),
     @LastName  NVARCHAR(80)
