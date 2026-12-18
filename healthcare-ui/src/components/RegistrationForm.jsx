@@ -7,30 +7,93 @@ function RegistrationForm({
   submitLabel = "Save Patient",
   submitting = false,
   ageHint = "",
+  missingFields = {},
   onReset,
 }) {
   const [errors, setErrors] = useState({});
+  const todayStr = new Date().toISOString().split("T")[0];
 
   function validateForm() {
     const newErrors = {};
+    const namePattern = /^[A-Za-z\s.'-]+$/;
+    const phonePattern = /^\d{10,15}$/;
+    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    const postalPattern = /^\d{5,10}$/;
 
-    if (!formValues.firstName.trim()) newErrors.firstName = "First name is required.";
-    if (!formValues.lastName.trim()) newErrors.lastName = "Last name is required.";
-    if (!formValues.dateOfBirth) newErrors.dateOfBirth = "Date of birth is required.";
-    if (!formValues.gender) newErrors.gender = "Gender is required.";
-    if (!formValues.phone.trim()) newErrors.phone = "Phone number is required.";
-    if (formValues.email && formValues.email.trim() && !formValues.email.includes("@")) {
-      newErrors.email = "Please enter a valid email address.";
+    if (!formValues.firstName.trim()) {
+      newErrors.firstName = "First name is required.";
+    } else if (formValues.firstName.trim().length < 2) {
+      newErrors.firstName = "First name must be at least 2 characters.";
+    } else if (!namePattern.test(formValues.firstName.trim())) {
+      newErrors.firstName = "First name should contain only letters.";
     }
-    if (!formValues.address.trim()) newErrors.address = "Address is required.";
-    if (!formValues.city.trim()) newErrors.city = "City is required.";
-    if (!formValues.state.trim()) newErrors.state = "State is required.";
-    if (!formValues.postalCode.trim()) newErrors.postalCode = "Postal code is required.";
+
+    if (!formValues.lastName.trim()) {
+      newErrors.lastName = "Last name is required.";
+    } else if (formValues.lastName.trim().length < 2) {
+      newErrors.lastName = "Last name must be at least 2 characters.";
+    } else if (!namePattern.test(formValues.lastName.trim())) {
+      newErrors.lastName = "Last name should contain only letters.";
+    }
+
+    if (!formValues.dateOfBirth) {
+      newErrors.dateOfBirth = "Date of birth is required.";
+    } else if (formValues.dateOfBirth > todayStr) {
+      newErrors.dateOfBirth = "Date of birth cannot be in the future.";
+    }
+
+    if (!formValues.gender) {
+      newErrors.gender = "Gender is required.";
+    }
+
+    const cleanPhone = formValues.phone.replace(/\s+/g, "");
+    if (!cleanPhone) {
+      newErrors.phone = "Phone number is required.";
+    } else if (!phonePattern.test(cleanPhone)) {
+      newErrors.phone = "Enter a valid 10 to 15 digit phone number.";
+    }
+
+    if (formValues.email && formValues.email.trim()) {
+      if (!emailPattern.test(formValues.email.trim())) {
+        newErrors.email = "Please enter a valid email address.";
+      }
+    }
+
+    if (!formValues.address.trim()) {
+      newErrors.address = "Address is required.";
+    } else if (formValues.address.trim().length < 4) {
+      newErrors.address = "Address must be at least 4 characters.";
+    }
+
+    if (!formValues.city.trim()) {
+      newErrors.city = "City is required.";
+    } else if (formValues.city.trim().length < 2) {
+      newErrors.city = "City must be at least 2 characters.";
+    }
+
+    if (!formValues.state.trim()) {
+      newErrors.state = "State is required.";
+    } else if (formValues.state.trim().length < 2) {
+      newErrors.state = "State must be at least 2 characters.";
+    }
+
+    if (!formValues.postalCode.trim()) {
+      newErrors.postalCode = "Postal code is required.";
+    } else if (!postalPattern.test(formValues.postalCode.trim())) {
+      newErrors.postalCode = "Enter a valid 5 to 10 digit postal code.";
+    }
+
     if (!formValues.emergencyContactName.trim()) {
       newErrors.emergencyContactName = "Emergency contact name is required.";
+    } else if (formValues.emergencyContactName.trim().length < 2) {
+      newErrors.emergencyContactName = "Name must be at least 2 characters.";
     }
-    if (!formValues.emergencyContactNumber.trim()) {
+
+    const cleanEmergencyPhone = formValues.emergencyContactNumber.replace(/\s+/g, "");
+    if (!cleanEmergencyPhone) {
       newErrors.emergencyContactNumber = "Emergency contact number is required.";
+    } else if (!phonePattern.test(cleanEmergencyPhone)) {
+      newErrors.emergencyContactNumber = "Enter a valid 10 to 15 digit phone number.";
     }
 
     setErrors(newErrors);
@@ -52,6 +115,7 @@ function RegistrationForm({
           <div className="form-group">
             <label className="form-label">
               First Name <span className="required-star">*</span>
+              {missingFields.firstName && <span className="not-found-badge">Not found</span>}
             </label>
             <input
               type="text"
@@ -67,6 +131,7 @@ function RegistrationForm({
           <div className="form-group">
             <label className="form-label">
               Last Name <span className="required-star">*</span>
+              {missingFields.lastName && <span className="not-found-badge">Not found</span>}
             </label>
             <input
               type="text"
@@ -82,10 +147,12 @@ function RegistrationForm({
           <div className="form-group">
             <label className="form-label">
               Date of Birth <span className="required-star">*</span>
+              {missingFields.dateOfBirth && <span className="not-found-badge">Not found</span>}
             </label>
             <input
               type="date"
               name="dateOfBirth"
+              max={todayStr}
               className="form-input"
               value={formValues.dateOfBirth}
               onChange={onChange}
@@ -103,6 +170,7 @@ function RegistrationForm({
           <div className="form-group">
             <label className="form-label">
               Gender <span className="required-star">*</span>
+              {missingFields.gender && <span className="not-found-badge">Not found</span>}
             </label>
             <select
               name="gender"
@@ -126,6 +194,7 @@ function RegistrationForm({
           <div className="form-group">
             <label className="form-label">
               Phone <span className="required-star">*</span>
+              {missingFields.phone && <span className="not-found-badge">Not found</span>}
             </label>
             <input
               type="text"
@@ -133,13 +202,16 @@ function RegistrationForm({
               className="form-input"
               value={formValues.phone}
               onChange={onChange}
-              placeholder="Enter phone number"
+              placeholder="10 digit phone number"
             />
             {errors.phone && <span className="field-error">{errors.phone}</span>}
           </div>
 
           <div className="form-group">
-            <label className="form-label">Email</label>
+            <label className="form-label">
+              Email
+              {missingFields.email && <span className="not-found-badge">Not found</span>}
+            </label>
             <input
               type="email"
               name="email"
@@ -159,6 +231,7 @@ function RegistrationForm({
           <div className="form-group full-width">
             <label className="form-label">
               Address <span className="required-star">*</span>
+              {missingFields.address && <span className="not-found-badge">Not found</span>}
             </label>
             <input
               type="text"
@@ -174,6 +247,7 @@ function RegistrationForm({
           <div className="form-group">
             <label className="form-label">
               City <span className="required-star">*</span>
+              {missingFields.city && <span className="not-found-badge">Not found</span>}
             </label>
             <input
               type="text"
@@ -189,6 +263,7 @@ function RegistrationForm({
           <div className="form-group">
             <label className="form-label">
               State <span className="required-star">*</span>
+              {missingFields.state && <span className="not-found-badge">Not found</span>}
             </label>
             <input
               type="text"
@@ -204,6 +279,7 @@ function RegistrationForm({
           <div className="form-group">
             <label className="form-label">
               Postal Code <span className="required-star">*</span>
+              {missingFields.postalCode && <span className="not-found-badge">Not found</span>}
             </label>
             <input
               type="text"
@@ -250,7 +326,7 @@ function RegistrationForm({
               className="form-input"
               value={formValues.emergencyContactNumber}
               onChange={onChange}
-              placeholder="Emergency phone number"
+              placeholder="10 digit emergency phone"
             />
             {errors.emergencyContactNumber && (
               <span className="field-error">{errors.emergencyContactNumber}</span>

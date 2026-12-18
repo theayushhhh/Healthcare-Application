@@ -23,10 +23,12 @@ namespace Healthcare.Application.DTOs
     public class PatientRequest
     {
         [Required(ErrorMessage = "First name is required.")]
+        [MinLength(2, ErrorMessage = "First name must be at least 2 characters.")]
         [MaxLength(80)]
         public string FirstName { get; set; } = string.Empty;
 
         [Required(ErrorMessage = "Last name is required.")]
+        [MinLength(2, ErrorMessage = "Last name must be at least 2 characters.")]
         [MaxLength(80)]
         public string LastName { get; set; } = string.Empty;
 
@@ -38,6 +40,7 @@ namespace Healthcare.Application.DTOs
         public string Gender { get; set; } = string.Empty;
 
         [Required(ErrorMessage = "Phone number is required.")]
+        [RegularExpression(@"^\d{10,15}$", ErrorMessage = "Phone number must be 10 to 15 digits.")]
         [MaxLength(20)]
         public string Phone { get; set; } = string.Empty;
 
@@ -46,6 +49,7 @@ namespace Healthcare.Application.DTOs
         public string? Email { get; set; }
 
         [Required(ErrorMessage = "Address is required.")]
+        [MinLength(4, ErrorMessage = "Address must be at least 4 characters.")]
         [MaxLength(250)]
         public string Address { get; set; } = string.Empty;
 
@@ -58,22 +62,26 @@ namespace Healthcare.Application.DTOs
         public string State { get; set; } = string.Empty;
 
         [Required(ErrorMessage = "Postal code is required.")]
+        [RegularExpression(@"^\d{5,10}$", ErrorMessage = "Postal code must be 5 to 10 digits.")]
         [MaxLength(20)]
         public string PostalCode { get; set; } = string.Empty;
 
         [Required(ErrorMessage = "Emergency contact name is required.")]
+        [MinLength(2, ErrorMessage = "Emergency contact name must be at least 2 characters.")]
         [MaxLength(100)]
         public string EmergencyContactName { get; set; } = string.Empty;
 
         [Required(ErrorMessage = "Emergency contact number is required.")]
+        [RegularExpression(@"^\d{10,15}$", ErrorMessage = "Emergency contact number must be 10 to 15 digits.")]
         [MaxLength(20)]
         public string EmergencyContactNumber { get; set; } = string.Empty;
     }
 
     public class AiExtractRequest
     {
-        [Required(ErrorMessage = "Please enter patient details text.")]
-        public string Text { get; set; } = string.Empty;
+        public string? Text { get; set; }
+        public string? ImageBase64 { get; set; }
+        public string? ImageMimeType { get; set; }
     }
 
     public class ExtractedPatientDto

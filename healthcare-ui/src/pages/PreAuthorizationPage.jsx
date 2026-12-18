@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import AlertDialog from "../components/AlertDialog";
 import {
   createPreAuthorization,
   getPatients,
@@ -22,8 +23,7 @@ function PreAuthorizationPage() {
   const [errors, setErrors] = useState({});
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
-  const [successMsg, setSuccessMsg] = useState("");
-  const [errorMsg, setErrorMsg] = useState("");
+  const [dialog, setDialog] = useState({ open: false, type: "success", title: "", message: "" });
 
   useEffect(() => {
     loadInitialData();
@@ -39,7 +39,12 @@ function PreAuthorizationPage() {
       setPatients(patientList);
       setRequests(preAuthList);
     } catch (err) {
-      setErrorMsg(err.message || "Failed to load pre-authorization data.");
+      setDialog({
+        open: true,
+        type: "error",
+        title: "Load Failed",
+        message: err.message || "Failed to load pre-authorization data.",
+      });
     } finally {
       setLoading(false);
     }
@@ -56,20 +61,35 @@ function PreAuthorizationPage() {
   function validateForm() {
     const newErrors = {};
     if (!formValues.patientId) newErrors.patientId = "Please select a patient.";
+
     if (!formValues.insuranceProvider.trim()) {
       newErrors.insuranceProvider = "Insurance provider is required.";
+    } else if (formValues.insuranceProvider.trim().length < 2) {
+      newErrors.insuranceProvider = "Insurance provider must be at least 2 characters.";
     }
+
     if (!formValues.policyNumber.trim()) {
       newErrors.policyNumber = "Policy number is required.";
+    } else if (formValues.policyNumber.trim().length < 3) {
+      newErrors.policyNumber = "Policy number must be at least 3 characters.";
     }
+
     if (!formValues.memberId.trim()) {
       newErrors.memberId = "Member ID is required.";
+    } else if (formValues.memberId.trim().length < 3) {
+      newErrors.memberId = "Member ID must be at least 3 characters.";
     }
+
     if (!formValues.diagnosisInformation.trim()) {
       newErrors.diagnosisInformation = "Diagnosis information is required.";
+    } else if (formValues.diagnosisInformation.trim().length < 5) {
+      newErrors.diagnosisInformation = "Please enter at least 5 characters for diagnosis.";
     }
+
     if (!formValues.requestedProcedure.trim()) {
       newErrors.requestedProcedure = "Requested procedure is required.";
+    } else if (formValues.requestedProcedure.trim().length < 3) {
+      newErrors.requestedProcedure = "Requested procedure must be at least 3 characters.";
     }
 
     setErrors(newErrors);
@@ -78,8 +98,6 @@ function PreAuthorizationPage() {
 
   async function handleSubmit(e) {
     e.preventDefault();
-    setSuccessMsg("");
-    setErrorMsg("");
 
     if (!validateForm()) {
       return;
@@ -92,14 +110,22 @@ function PreAuthorizationPage() {
         patientId: Number(formValues.patientId),
       });
 
-      setSuccessMsg(
-        `Pre-Authorization request submitted! Request Number: ${created.requestNumber}`
-      );
       setFormValues(emptyPreAuthForm);
       setErrors({});
       setRequests((prev) => [created, ...prev]);
+      setDialog({
+        open: true,
+        type: "success",
+        title: "Request Submitted",
+        message: `Pre-Authorization request submitted! Request Number: ${created.requestNumber}`,
+      });
     } catch (err) {
-      setErrorMsg(err.message || "Failed to submit pre-authorization request.");
+      setDialog({
+        open: true,
+        type: "error",
+        title: "Submission Failed",
+        message: err.message || "Failed to submit pre-authorization request.",
+      });
     } finally {
       setSubmitting(false);
     }
@@ -107,9 +133,6 @@ function PreAuthorizationPage() {
 
   return (
     <div>
-      {successMsg && <div className="alert alert-success">{successMsg}</div>}
-      {errorMsg && <div className="alert alert-error">{errorMsg}</div>}
-
       <div className="card">
         <h2 className="card-title" style={{ marginBottom: "16px" }}>
           New Pre-Authorization Request
@@ -297,6 +320,14 @@ function PreAuthorizationPage() {
           </div>
         )}
       </div>
+
+      <AlertDialog
+        open={dialog.open}
+        type={dialog.type}
+        title={dialog.title}
+        message={dialog.message}
+        onClose={() => setDialog({ open: false, type: "success", title: "", message: "" })}
+      />
     </div>
   );
 }

@@ -1,27 +1,72 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import AlertDialog from "../components/AlertDialog";
 import DashboardCards from "../components/DashboardCards";
-import { getFrontDeskDashboard } from "../services/api";
+import {
+  getFrontDeskDashboard,
+  getMyAttendance,
+  punchAttendance,
+} from "../services/api";
 
-function FrontDeskDashboard() {
+function FrontDeskDashboard({ user }) {
+  const isFrontDesk = user?.role === "Front Desk";
   const [dashboard, setDashboard] = useState(null);
+  const [myAtt, setMyAtt] = useState(null);
+  const [clock, setClock] = useState(new Date().toLocaleTimeString("en-IN", { hour12: false }));
+  const [punching, setPunching] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [dialog, setDialog] = useState({ open: false, type: "success", title: "", message: "" });
 
   useEffect(() => {
     loadDashboard();
+    const timer = setInterval(() => {
+      setClock(new Date().toLocaleTimeString("en-IN", { hour12: false }));
+    }, 1000);
+    return () => clearInterval(timer);
   }, []);
 
   async function loadDashboard() {
     try {
       setLoading(true);
       setError("");
-      const data = await getFrontDeskDashboard();
-      setDashboard(data);
+      const dashData = await getFrontDeskDashboard();
+      setDashboard(dashData);
+      if (isFrontDesk) {
+        const attData = await getMyAttendance();
+        setMyAtt(attData);
+      }
     } catch (err) {
       setError(err.message || "Failed to load dashboard data.");
     } finally {
       setLoading(false);
+    }
+  }
+
+  async function handlePunch(action) {
+    try {
+      setPunching(true);
+      const res = await punchAttendance(action);
+      const updated = await getMyAttendance();
+      setMyAtt(updated);
+      setDialog({
+        open: true,
+        type: "success",
+        title: action === "in" ? "Checked In" : "Checked Out",
+        message:
+          action === "in"
+            ? `Attendance marked at ${res.inTime}.`
+            : `Checked out at ${res.outTime}. Total worked: ${res.hoursWorked} hrs.`,
+      });
+    } catch (err) {
+      setDialog({
+        open: true,
+        type: "error",
+        title: "Attendance Failed",
+        message: err.message || "Could not record attendance.",
+      });
+    } finally {
+      setPunching(false);
     }
   }
 
@@ -43,6 +88,46 @@ function FrontDeskDashboard() {
           pendingPreAuthorizations: dashboard.pendingPreAuthorizations,
         }}
       />
+
+      {isFrontDesk && myAtt && (
+        <div className="card" style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: "16px" }}>
+          <div>
+            <h2 className="card-title" style={{ marginBottom: "4px" }}>
+              My Attendance · {myAtt.employeeName} ({myAtt.employeeCode})
+            </h2>
+            <p style={{ color: "#64748b", fontSize: "13px" }}>
+              {myAtt.inTime
+                ? `Check-In: ${myAtt.inTime}${myAtt.outTime ? ` · Check-Out: ${myAtt.outTime} (${myAtt.hoursWorked} hrs)` : " · Active Shift"}`
+                : "Not checked in yet today"}
+            </p>
+          </div>
+
+          <div style={{ display: "flex", alignItems: "center", gap: "14px", flexWrap: "wrap" }}>
+            <div className="hrms-clock" style={{ fontSize: "22px" }}>{clock}</div>
+            {myAtt.inTime && myAtt.outTime ? (
+              <span className="status-badge status-approved">Shift Complete</span>
+            ) : myAtt.inTime ? (
+              <button
+                type="button"
+                className="btn btn-primary"
+                disabled={punching}
+                onClick={() => handlePunch("out")}
+              >
+                {punching ? "Saving..." : "Check Out"}
+              </button>
+            ) : (
+              <button
+                type="button"
+                className="btn btn-primary"
+                disabled={punching}
+                onClick={() => handlePunch("in")}
+              >
+                {punching ? "Saving..." : "Check In"}
+              </button>
+            )}
+          </div>
+        </div>
+      )}
 
       <div className="dashboard-grid">
         <div className="card">
@@ -140,6 +225,14 @@ function FrontDeskDashboard() {
           </div>
         </div>
       </div>
+
+      <AlertDialog
+        open={dialog.open}
+        type={dialog.type}
+        title={dialog.title}
+        message={dialog.message}
+        onClose={() => setDialog({ open: false, type: "success", title: "", message: "" })}
+      />
     </div>
   );
 }

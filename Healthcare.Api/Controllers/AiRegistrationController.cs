@@ -20,12 +20,16 @@ namespace Healthcare.Api.Controllers
         [HttpPost("extract")]
         public async Task<IActionResult> Extract([FromBody] AiExtractRequest request)
         {
-            if (!ModelState.IsValid)
+            if (string.IsNullOrWhiteSpace(request.Text) && string.IsNullOrWhiteSpace(request.ImageBase64))
             {
-                return BadRequest(ModelState);
+                return BadRequest(new { message = "Please provide patient text or upload an ID image (Aadhaar, PAN, etc.)." });
             }
 
-            var result = await _geminiService.ExtractPatientInfoAsync(request.Text);
+            var result = await _geminiService.ExtractPatientInfoAsync(
+                request.Text,
+                request.ImageBase64,
+                request.ImageMimeType);
+
             if (!result.Success)
             {
                 return BadRequest(new { message = result.ErrorMessage });

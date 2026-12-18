@@ -1,12 +1,13 @@
 using Healthcare.Domain.Entities;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
 
 namespace Healthcare.Infrastructure.Data
 {
     public static class DbSeeder
     {
-        public static async Task SeedAsync(AppDbContext db)
+        public static async Task SeedAsync(AppDbContext db, IConfiguration configuration)
         {
             if (!await db.Roles.AnyAsync())
             {
@@ -19,37 +20,49 @@ namespace Healthcare.Infrastructure.Data
                 await db.SaveChangesAsync();
             }
 
-            if (!await db.Users.AnyAsync())
+            var hasher = new PasswordHasher<User>();
+
+            var adminRole = await db.Roles.FirstAsync(r => r.Name == "Admin");
+            var doctorRole = await db.Roles.FirstAsync(r => r.Name == "Doctor");
+            var patientRole = await db.Roles.FirstAsync(r => r.Name == "Patient");
+            var frontDeskRole = await db.Roles.FirstAsync(r => r.Name == "Front Desk");
+
+            var configuredUsers = new List<(string Name, string? Email, string? Password, int RoleId)>
             {
-                var hasher = new PasswordHasher<User>();
+                ("Ayush Thakur", configuration["SeedUsers:AdminEmail"], configuration["SeedUsers:AdminPassword"], adminRole.Id),
+                ("Dr. Ananya Verma", configuration["SeedUsers:DoctorEmail"], configuration["SeedUsers:DoctorPassword"], doctorRole.Id),
+                ("Rohan Mehta", configuration["SeedUsers:PatientEmail"], configuration["SeedUsers:PatientPassword"], patientRole.Id),
+                ("Front Desk", configuration["SeedUsers:FrontDeskEmail"], configuration["SeedUsers:FrontDeskPassword"], frontDeskRole.Id)
+            };
 
-                var adminRole = await db.Roles.FirstAsync(r => r.Name == "Admin");
-                var doctorRole = await db.Roles.FirstAsync(r => r.Name == "Doctor");
-                var patientRole = await db.Roles.FirstAsync(r => r.Name == "Patient");
-                var frontDeskRole = await db.Roles.FirstAsync(r => r.Name == "Front Desk");
-
-                var demoUsers = new List<(string Name, string Email, string Password, int RoleId)>
+            foreach (var item in configuredUsers)
+            {
+                if (string.IsNullOrWhiteSpace(item.Email) || string.IsNullOrWhiteSpace(item.Password))
                 {
-                    ("System Admin", "admin@healthcare.com", "Admin@123", adminRole.Id),
-                    ("Dr. Ananya Verma", "doctor@healthcare.com", "Doctor@123", doctorRole.Id),
-                    ("Rohan Mehta", "patient@healthcare.com", "Patient@123", patientRole.Id),
-                    ("Priya Nair", "frontdesk@healthcare.com", "FrontDesk@123", frontDeskRole.Id)
-                };
-
-                foreach (var item in demoUsers)
-                {
-                    var user = new User
-                    {
-                        FullName = item.Name,
-                        Email = item.Email,
-                        RoleId = item.RoleId
-                    };
-                    user.PasswordHash = hasher.HashPassword(user, item.Password);
-                    db.Users.Add(user);
+                    continue;
                 }
 
-                await db.SaveChangesAsync();
+                var existingUser = await db.Users.FirstOrDefaultAsync(u => u.RoleId == item.RoleId);
+                if (existingUser == null)
+                {
+                    var newUser = new User
+                    {
+                        FullName = item.Name,
+                        Email = item.Email.Trim(),
+                        RoleId = item.RoleId
+                    };
+                    newUser.PasswordHash = hasher.HashPassword(newUser, item.Password);
+                    db.Users.Add(newUser);
+                }
+                else
+                {
+                    existingUser.FullName = item.Name;
+                    existingUser.Email = item.Email.Trim();
+                    existingUser.PasswordHash = hasher.HashPassword(existingUser, item.Password);
+                }
             }
+
+            await db.SaveChangesAsync();
 
             if (!await db.Patients.AnyAsync())
             {
@@ -138,6 +151,40 @@ namespace Healthcare.Infrastructure.Data
                         CreatedAt = DateTime.UtcNow
                     }
                 );
+                await db.SaveChangesAsync();
+            }
+
+            await SeedHrmsAsync(db);
+        }
+
+        private static async Task SeedHrmsAsync(AppDbContext db)
+        {
+            if (!await db.SalaryConfigs.AnyAsync())
+            {
+                db.SalaryConfigs.Add(new SalaryConfig());
+                await db.SaveChangesAsync();
+            }
+
+            if (!await db.PayrollRuns.AnyAsync())
+            {
+                db.PayrollRuns.Add(new PayrollRun { Month = "2026-12", Status = "draft" });
+                await db.SaveChangesAsync();
+            }
+
+            if (await db.Employees.AnyAsync(e => e.EmpCode == "E101" || e.EmpCode == "H101"))
+            {
+                await db.Database.ExecuteSqlRawAsync("DELETE FROM [hc].[LeaveRequests]; DELETE FROM [hc].[AttendanceRecords]; DELETE FROM [hc].[Employees];");
+            }
+
+            if (!await db.Employees.AnyAsync())
+            {
+                var employees = new List<Employee>
+                {
+                    new Employee { EmpCode = "A101", FullName = "Ayush Thakur", Department = "Admin", Designation = "System Admin", Shift = "Day", MonthlyGross = 85000 },
+                    new Employee { EmpCode = "F101", FullName = "Front Desk", Department = "Front Desk", Designation = "Front Desk Executive", Shift = "Day", MonthlyGross = 35000 }
+                };
+
+                db.Employees.AddRange(employees);
                 await db.SaveChangesAsync();
             }
         }

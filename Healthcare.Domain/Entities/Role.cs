@@ -1,13 +1,13 @@
-using System.ComponentModel.DataAnnotations;
+﻿using System;
+using System.Collections.Generic;
 
-namespace Healthcare.Domain.Entities
+namespace Healthcare.Domain.Entities;
+
+public partial class Role
 {
-    public class Role
-    {
-        public int Id { get; set; }
+    public int Id { get; set; }
 
-        [Required]
-        [MaxLength(50)]
-        public string Name { get; set; } = string.Empty;
-    }
+    public string Name { get; set; } = null!;
+
+    public virtual ICollection<User> Users { get; set; } = new List<User>();
 }

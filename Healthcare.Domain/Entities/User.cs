@@ -1,25 +1,23 @@
-using System.ComponentModel.DataAnnotations;
+﻿using System;
+using System.Collections.Generic;
 
-namespace Healthcare.Domain.Entities
+namespace Healthcare.Domain.Entities;
+
+public partial class User
 {
-    public class User
-    {
-        public int Id { get; set; }
+    public int Id { get; set; }
 
-        [Required]
-        [MaxLength(100)]
-        public string FullName { get; set; } = string.Empty;
+    public string FullName { get; set; } = null!;
 
-        [Required]
-        [MaxLength(150)]
-        public string Email { get; set; } = string.Empty;
+    public string Email { get; set; } = null!;
 
-        [Required]
-        public string PasswordHash { get; set; } = string.Empty;
+    public string PasswordHash { get; set; } = null!;
 
-        public int RoleId { get; set; }
-        public Role? Role { get; set; }
+    public int RoleId { get; set; }
 
-        public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
-    }
+    public DateTime CreatedAt { get; set; }
+
+    public virtual ICollection<Doctor> Doctors { get; set; } = new List<Doctor>();
+
+    public virtual Role Role { get; set; } = null!;
 }

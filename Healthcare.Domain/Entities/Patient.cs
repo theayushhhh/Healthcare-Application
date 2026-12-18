@@ -1,62 +1,43 @@
-using System.ComponentModel.DataAnnotations;
+﻿using System;
+using System.Collections.Generic;
 
-namespace Healthcare.Domain.Entities
+namespace Healthcare.Domain.Entities;
+
+public partial class Patient
 {
-    public class Patient
-    {
-        public int Id { get; set; }
+    public int Id { get; set; }
 
-        [Required]
-        [MaxLength(30)]
-        public string PatientCode { get; set; } = string.Empty;
+    public string PatientCode { get; set; } = null!;
 
-        [Required]
-        [MaxLength(80)]
-        public string FirstName { get; set; } = string.Empty;
+    public string FirstName { get; set; } = null!;
 
-        [Required]
-        [MaxLength(80)]
-        public string LastName { get; set; } = string.Empty;
+    public string LastName { get; set; } = null!;
 
-        [Required]
-        public DateTime DateOfBirth { get; set; }
+    public DateTime DateOfBirth { get; set; }
 
-        [Required]
-        [MaxLength(20)]
-        public string Gender { get; set; } = string.Empty;
+    public string Gender { get; set; } = null!;
 
-        [Required]
-        [MaxLength(20)]
-        public string Phone { get; set; } = string.Empty;
+    public string Phone { get; set; } = null!;
 
-        [MaxLength(150)]
-        public string? Email { get; set; }
+    public string? Email { get; set; }
 
-        [Required]
-        [MaxLength(250)]
-        public string Address { get; set; } = string.Empty;
+    public string Address { get; set; } = null!;
 
-        [Required]
-        [MaxLength(80)]
-        public string City { get; set; } = string.Empty;
+    public string City { get; set; } = null!;
 
-        [Required]
-        [MaxLength(80)]
-        public string State { get; set; } = string.Empty;
+    public string State { get; set; } = null!;
 
-        [Required]
-        [MaxLength(20)]
-        public string PostalCode { get; set; } = string.Empty;
+    public string PostalCode { get; set; } = null!;
 
-        [Required]
-        [MaxLength(100)]
-        public string EmergencyContactName { get; set; } = string.Empty;
+    public string EmergencyContactName { get; set; } = null!;
 
-        [Required]
-        [MaxLength(20)]
-        public string EmergencyContactNumber { get; set; } = string.Empty;
+    public string EmergencyContactNumber { get; set; } = null!;
 
-        public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
-        public DateTime? UpdatedAt { get; set; }
-    }
+    public DateTime CreatedAt { get; set; }
+
+    public DateTime? UpdatedAt { get; set; }
+
+    public virtual ICollection<Appointment> Appointments { get; set; } = new List<Appointment>();
+
+    public virtual ICollection<PreAuthorization> PreAuthorizations { get; set; } = new List<PreAuthorization>();
 }

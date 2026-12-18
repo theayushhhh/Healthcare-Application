@@ -15,7 +15,12 @@ namespace Healthcare.Application.Interfaces
 
     public interface IGeminiService
     {
-        Task<(bool Success, ExtractedPatientDto? Data, string? ErrorMessage)> ExtractPatientInfoAsync(string inputText);
+        Task<(bool Success, ExtractedPatientDto? Data, string? ErrorMessage)> ExtractPatientInfoAsync(
+            string? inputText,
+            string? imageBase64 = null,
+            string? imageMimeType = null);
+
+        Task<(bool Success, string? RawText, string? ErrorMessage)> AskGeminiAsync(string prompt);
     }
 
     public interface IAuthService

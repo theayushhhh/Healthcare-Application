@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Search, X } from "lucide-react";
+import AlertDialog from "../components/AlertDialog";
 import PatientTable from "../components/PatientTable";
 import RegistrationForm from "../components/RegistrationForm";
 import { getPatients, updatePatient } from "../services/api";
@@ -20,13 +21,11 @@ function PatientDemographicsPage() {
   const [patients, setPatients] = useState([]);
   const [searchTerm, setSearchTerm] = useState("");
   const [loading, setLoading] = useState(true);
-  const [errorMsg, setErrorMsg] = useState("");
-  const [successMsg, setSuccessMsg] = useState("");
-
   const [selectedPatient, setSelectedPatient] = useState(null);
   const [editingPatient, setEditingPatient] = useState(null);
   const [editValues, setEditValues] = useState(null);
   const [saving, setSaving] = useState(false);
+  const [dialog, setDialog] = useState({ open: false, type: "error", title: "", message: "" });
 
   useEffect(() => {
     loadPatients("");
@@ -35,11 +34,15 @@ function PatientDemographicsPage() {
   async function loadPatients(term) {
     try {
       setLoading(true);
-      setErrorMsg("");
       const data = await getPatients(term);
       setPatients(data);
     } catch (err) {
-      setErrorMsg(err.message || "Failed to load patients.");
+      setDialog({
+        open: true,
+        type: "error",
+        title: "Load Failed",
+        message: err.message || "Failed to load patients.",
+      });
     } finally {
       setLoading(false);
     }
@@ -71,8 +74,6 @@ function PatientDemographicsPage() {
       emergencyContactName: patient.emergencyContactName || "",
       emergencyContactNumber: patient.emergencyContactNumber || "",
     });
-    setSuccessMsg("");
-    setErrorMsg("");
   }
 
   function handleEditChange(e) {
@@ -86,16 +87,25 @@ function PatientDemographicsPage() {
   async function handleUpdatePatient() {
     try {
       setSaving(true);
-      setErrorMsg("");
       await updatePatient(editingPatient.id, editValues);
-      setSuccessMsg(
-        `Updated details for ${editValues.firstName} ${editValues.lastName} (${editingPatient.patientCode}).`
-      );
+      const updatedCode = editingPatient.patientCode;
+      const updatedName = `${editValues.firstName} ${editValues.lastName}`;
       setEditingPatient(null);
       setEditValues(null);
-      loadPatients(searchTerm);
+      await loadPatients(searchTerm);
+      setDialog({
+        open: true,
+        type: "success",
+        title: "Patient Updated",
+        message: `Updated details for ${updatedName} (${updatedCode}).`,
+      });
     } catch (err) {
-      setErrorMsg(err.message || "Failed to update patient.");
+      setDialog({
+        open: true,
+        type: "error",
+        title: "Update Failed",
+        message: err.message || "Failed to update patient.",
+      });
     } finally {
       setSaving(false);
     }
@@ -103,9 +113,6 @@ function PatientDemographicsPage() {
 
   return (
     <div>
-      {successMsg && <div className="alert alert-success">{successMsg}</div>}
-      {errorMsg && <div className="alert alert-error">{errorMsg}</div>}
-
       <div className="card">
         <div className="card-header">
           <h2 className="card-title">Registered Patients</h2>
@@ -233,6 +240,14 @@ function PatientDemographicsPage() {
           </div>
         </div>
       )}
+
+      <AlertDialog
+        open={dialog.open}
+        type={dialog.type}
+        title={dialog.title}
+        message={dialog.message}
+        onClose={() => setDialog({ open: false, type: "error", title: "", message: "" })}
+      />
     </div>
   );
 }

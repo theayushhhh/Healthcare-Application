@@ -4,8 +4,14 @@ import FrontDeskDashboard from "../pages/FrontDeskDashboard";
 import PatientRegistrationPage from "../pages/PatientRegistrationPage";
 import PatientDemographicsPage from "../pages/PatientDemographicsPage";
 import PreAuthorizationPage from "../pages/PreAuthorizationPage";
+import FrontDeskLeavesPage from "../pages/FrontDeskLeavesPage";
 import UserProfilePage from "../pages/UserProfilePage";
 import AdminDashboard from "../pages/AdminDashboard";
+import AdminAttendancePage from "../pages/AdminAttendancePage";
+import AdminLeavesPage from "../pages/AdminLeavesPage";
+import AdminPayrollPage from "../pages/AdminPayrollPage";
+import AdminSalarySetupPage from "../pages/AdminSalarySetupPage";
+import AdminEmployeesPage from "../pages/AdminEmployeesPage";
 import DoctorDashboard from "../pages/DoctorDashboard";
 import PatientDashboard from "../pages/PatientDashboard";
 
@@ -39,7 +45,7 @@ function AppRoutes({ user, onLogout }) {
           element={
             <RoleRoute
               user={user}
-              allowedRoles={["Front Desk"]}
+              allowedRoles={["Front Desk", "Admin"]}
               title="Front Desk Dashboard"
               onLogout={onLogout}
             >
@@ -52,7 +58,7 @@ function AppRoutes({ user, onLogout }) {
           element={
             <RoleRoute
               user={user}
-              allowedRoles={["Front Desk"]}
+              allowedRoles={["Front Desk", "Admin"]}
               title="Patient Registration"
               onLogout={onLogout}
             >
@@ -65,7 +71,7 @@ function AppRoutes({ user, onLogout }) {
           element={
             <RoleRoute
               user={user}
-              allowedRoles={["Front Desk"]}
+              allowedRoles={["Front Desk", "Admin"]}
               title="Patient Demographics"
               onLogout={onLogout}
             >
@@ -78,11 +84,24 @@ function AppRoutes({ user, onLogout }) {
           element={
             <RoleRoute
               user={user}
-              allowedRoles={["Front Desk"]}
+              allowedRoles={["Front Desk", "Admin"]}
               title="Pre-Authorization"
               onLogout={onLogout}
             >
               <PreAuthorizationPage />
+            </RoleRoute>
+          }
+        />
+        <Route
+          path="/front-desk/leaves"
+          element={
+            <RoleRoute
+              user={user}
+              allowedRoles={["Front Desk"]}
+              title="Leave Requests"
+              onLogout={onLogout}
+            >
+              <FrontDeskLeavesPage />
             </RoleRoute>
           }
         />
@@ -93,13 +112,79 @@ function AppRoutes({ user, onLogout }) {
             <RoleRoute
               user={user}
               allowedRoles={["Admin"]}
-              title="Admin Dashboard"
+              title="HRMS Dashboard"
               onLogout={onLogout}
             >
-              <AdminDashboard user={user} />
+              <AdminDashboard />
             </RoleRoute>
           }
         />
+        <Route
+          path="/admin/attendance"
+          element={
+            <RoleRoute
+              user={user}
+              allowedRoles={["Admin"]}
+              title="Staff Attendance"
+              onLogout={onLogout}
+            >
+              <AdminAttendancePage />
+            </RoleRoute>
+          }
+        />
+        <Route
+          path="/admin/leaves"
+          element={
+            <RoleRoute
+              user={user}
+              allowedRoles={["Admin"]}
+              title="Leave Requests"
+              onLogout={onLogout}
+            >
+              <AdminLeavesPage />
+            </RoleRoute>
+          }
+        />
+        <Route
+          path="/admin/payroll"
+          element={
+            <RoleRoute
+              user={user}
+              allowedRoles={["Admin"]}
+              title="Monthly Payroll"
+              onLogout={onLogout}
+            >
+              <AdminPayrollPage />
+            </RoleRoute>
+          }
+        />
+        <Route
+          path="/admin/salary-setup"
+          element={
+            <RoleRoute
+              user={user}
+              allowedRoles={["Admin"]}
+              title="Salary Setup"
+              onLogout={onLogout}
+            >
+              <AdminSalarySetupPage />
+            </RoleRoute>
+          }
+        />
+        <Route
+          path="/admin/employees"
+          element={
+            <RoleRoute
+              user={user}
+              allowedRoles={["Admin"]}
+              title="Employees & Salary Structure"
+              onLogout={onLogout}
+            >
+              <AdminEmployeesPage />
+            </RoleRoute>
+          }
+        />
+
         <Route
           path="/doctor/dashboard"
           element={

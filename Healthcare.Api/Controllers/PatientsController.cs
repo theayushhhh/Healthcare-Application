@@ -44,6 +44,11 @@ namespace Healthcare.Api.Controllers
                 return BadRequest(ModelState);
             }
 
+            if (request.DateOfBirth.Date > DateTime.Today)
+            {
+                return BadRequest(new { message = "Date of birth cannot be in the future." });
+            }
+
             var patient = await _patientService.CreateAsync(request);
             return CreatedAtAction(nameof(GetById), new { id = patient.Id }, patient);
         }
@@ -54,6 +59,11 @@ namespace Healthcare.Api.Controllers
             if (!ModelState.IsValid)
             {
                 return BadRequest(ModelState);
+            }
+
+            if (request.DateOfBirth.Date > DateTime.Today)
+            {
+                return BadRequest(new { message = "Date of birth cannot be in the future." });
             }
 
             var patient = await _patientService.UpdateAsync(id, request);

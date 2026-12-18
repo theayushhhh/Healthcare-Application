@@ -1,45 +1,31 @@
-using System.ComponentModel.DataAnnotations;
+﻿using System;
+using System.Collections.Generic;
 
-namespace Healthcare.Domain.Entities
+namespace Healthcare.Domain.Entities;
+
+public partial class PreAuthorization
 {
-    public class PreAuthorization
-    {
-        public int Id { get; set; }
+    public int Id { get; set; }
 
-        [Required]
-        [MaxLength(30)]
-        public string RequestNumber { get; set; } = string.Empty;
+    public string RequestNumber { get; set; } = null!;
 
-        public int PatientId { get; set; }
-        public Patient? Patient { get; set; }
+    public int PatientId { get; set; }
 
-        [Required]
-        [MaxLength(120)]
-        public string InsuranceProvider { get; set; } = string.Empty;
+    public string InsuranceProvider { get; set; } = null!;
 
-        [Required]
-        [MaxLength(80)]
-        public string PolicyNumber { get; set; } = string.Empty;
+    public string PolicyNumber { get; set; } = null!;
 
-        [Required]
-        [MaxLength(80)]
-        public string MemberId { get; set; } = string.Empty;
+    public string MemberId { get; set; } = null!;
 
-        [Required]
-        [MaxLength(500)]
-        public string DiagnosisInformation { get; set; } = string.Empty;
+    public string DiagnosisInformation { get; set; } = null!;
 
-        [Required]
-        [MaxLength(300)]
-        public string RequestedProcedure { get; set; } = string.Empty;
+    public string RequestedProcedure { get; set; } = null!;
 
-        [MaxLength(500)]
-        public string? AdditionalNotes { get; set; }
+    public string? AdditionalNotes { get; set; }
 
-        [Required]
-        [MaxLength(30)]
-        public string Status { get; set; } = "Pending";
+    public string Status { get; set; } = null!;
 
-        public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
-    }
+    public DateTime CreatedAt { get; set; }
+
+    public virtual Patient Patient { get; set; } = null!;
 }
