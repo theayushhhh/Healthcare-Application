@@ -362,6 +362,16 @@ function AdminAttendancePage() {
 
   const dayHeaders = data.employees[0]?.days || [];
 
+  const attendanceLogs = [];
+  for (const emp of filtered) {
+    for (const d of emp.days) {
+      if (d.inTime || ["P", "H", "L", "A"].includes(d.status)) {
+        attendanceLogs.push({ emp, day: d });
+      }
+    }
+  }
+  attendanceLogs.sort((a, b) => b.day.date.localeCompare(a.day.date));
+
   return (
     <div>
       <div className="card">
@@ -553,26 +563,14 @@ function AdminAttendancePage() {
               </tr>
             </thead>
             <tbody>
-              {(() => {
-                const logs = [];
-                filtered.forEach((emp) => {
-                  emp.days.forEach((d) => {
-                    if (d.inTime || ["P", "H", "L", "A"].includes(d.status)) {
-                      logs.push({ emp, day: d });
-                    }
-                  });
-                });
-                logs.sort((a, b) => b.day.date.localeCompare(a.day.date));
-                if (logs.length === 0) {
-                  return (
-                    <tr>
-                      <td colSpan="6" style={{ textAlign: "center", color: "#64748b" }}>
-                        No check-in/check-out records yet. Use Check In on Dashboard.
-                      </td>
-                    </tr>
-                  );
-                }
-                return logs.map(({ emp, day }) => (
+              {attendanceLogs.length === 0 ? (
+                <tr>
+                  <td colSpan="6" style={{ textAlign: "center", color: "#64748b" }}>
+                    No check-in/check-out records yet. Use Check In on Dashboard.
+                  </td>
+                </tr>
+              ) : (
+                attendanceLogs.map(({ emp, day }) => (
                   <tr key={`${emp.id}-${day.date}`}>
                     <td style={{ fontWeight: 500 }}>
                       {emp.fullName} ({emp.empCode})
@@ -585,8 +583,8 @@ function AdminAttendancePage() {
                     <td>{day.outTime || "Active"}</td>
                     <td>{day.hoursWorked ? `${day.hoursWorked} hrs` : "-"}</td>
                   </tr>
-                ));
-              })()}
+                ))
+              )}
             </tbody>
           </table>
         </div>
