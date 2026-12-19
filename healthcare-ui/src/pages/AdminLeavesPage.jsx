@@ -95,6 +95,8 @@ function AdminLeavesPage() {
                               ? "status-approved"
                               : l.status === "Rejected"
                               ? "status-rejected"
+                              : l.status === "Withdrawn"
+                              ? "status-withdrawn"
                               : "status-pending"
                           }`}
                         >
@@ -102,14 +104,14 @@ function AdminLeavesPage() {
                         </span>
                       </td>
                       <td>
-                        {l.status === "Pending" && (
+                        {(l.status === "Pending" || l.status === "Withdraw Pending") && (
                           <div style={{ display: "flex", gap: "6px" }}>
                             <button
                               type="button"
                               className="btn btn-primary btn-sm"
                               onClick={() => handleDecision(l.id, true)}
                             >
-                              Approve
+                              {l.status === "Withdraw Pending" ? "Approve Withdraw" : "Approve"}
                             </button>
                             <button
                               type="button"
@@ -117,7 +119,7 @@ function AdminLeavesPage() {
                               style={{ color: "#b91c1c" }}
                               onClick={() => handleDecision(l.id, false)}
                             >
-                              Reject
+                              {l.status === "Withdraw Pending" ? "Reject Withdraw" : "Reject"}
                             </button>
                           </div>
                         )}

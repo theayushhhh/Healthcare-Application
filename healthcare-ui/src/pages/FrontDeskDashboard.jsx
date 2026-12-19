@@ -104,7 +104,9 @@ function FrontDeskDashboard({ user }) {
 
           <div style={{ display: "flex", alignItems: "center", gap: "14px", flexWrap: "wrap" }}>
             <div className="hrms-clock" style={{ fontSize: "22px" }}>{clock}</div>
-            {myAtt.inTime && myAtt.outTime ? (
+            {myAtt.onApprovedLeave || myAtt.status === "L" ? (
+              <span className="status-badge status-pending">On Approved Leave Today</span>
+            ) : myAtt.inTime && myAtt.outTime ? (
               <span className="status-badge status-approved">Shift Complete</span>
             ) : myAtt.inTime ? (
               <button

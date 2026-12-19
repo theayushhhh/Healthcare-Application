@@ -15,8 +15,8 @@ function RegistrationForm({
 
   function validateForm() {
     const newErrors = {};
-    const namePattern = /^[A-Za-z\s.'-]+$/;
-    const phonePattern = /^\d{10,15}$/;
+    const namePattern = /^[A-Za-z\s]+$/;
+    const phonePattern = /^\d{10}$/;
     const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     const postalPattern = /^\d{5,10}$/;
 
@@ -25,7 +25,7 @@ function RegistrationForm({
     } else if (formValues.firstName.trim().length < 2) {
       newErrors.firstName = "First name must be at least 2 characters.";
     } else if (!namePattern.test(formValues.firstName.trim())) {
-      newErrors.firstName = "First name should contain only letters.";
+      newErrors.firstName = "First name must contain only alphabets (no numbers or special characters).";
     }
 
     if (!formValues.lastName.trim()) {
@@ -33,7 +33,7 @@ function RegistrationForm({
     } else if (formValues.lastName.trim().length < 2) {
       newErrors.lastName = "Last name must be at least 2 characters.";
     } else if (!namePattern.test(formValues.lastName.trim())) {
-      newErrors.lastName = "Last name should contain only letters.";
+      newErrors.lastName = "Last name must contain only alphabets (no numbers or special characters).";
     }
 
     if (!formValues.dateOfBirth) {
@@ -50,7 +50,7 @@ function RegistrationForm({
     if (!cleanPhone) {
       newErrors.phone = "Phone number is required.";
     } else if (!phonePattern.test(cleanPhone)) {
-      newErrors.phone = "Enter a valid 10 to 15 digit phone number.";
+      newErrors.phone = "Phone number must be exactly 10 digits (numbers only).";
     }
 
     if (formValues.email && formValues.email.trim()) {
@@ -87,17 +87,29 @@ function RegistrationForm({
       newErrors.emergencyContactName = "Emergency contact name is required.";
     } else if (formValues.emergencyContactName.trim().length < 2) {
       newErrors.emergencyContactName = "Name must be at least 2 characters.";
+    } else if (!namePattern.test(formValues.emergencyContactName.trim())) {
+      newErrors.emergencyContactName = "Contact name must contain only alphabets.";
     }
 
     const cleanEmergencyPhone = formValues.emergencyContactNumber.replace(/\s+/g, "");
     if (!cleanEmergencyPhone) {
       newErrors.emergencyContactNumber = "Emergency contact number is required.";
     } else if (!phonePattern.test(cleanEmergencyPhone)) {
-      newErrors.emergencyContactNumber = "Enter a valid 10 to 15 digit phone number.";
+      newErrors.emergencyContactNumber = "Emergency contact number must be exactly 10 digits (numbers only).";
     }
 
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
+  }
+
+  function handleLettersOnly(e) {
+    const cleaned = e.target.value.replace(/[^A-Za-z\s]/g, "");
+    onChange({ target: { name: e.target.name, value: cleaned } });
+  }
+
+  function handleDigitsOnly(e) {
+    const cleaned = e.target.value.replace(/\D/g, "").slice(0, 10);
+    onChange({ target: { name: e.target.name, value: cleaned } });
   }
 
   function handleFormSubmit(e) {
@@ -122,7 +134,7 @@ function RegistrationForm({
               name="firstName"
               className="form-input"
               value={formValues.firstName}
-              onChange={onChange}
+              onChange={handleLettersOnly}
               placeholder="Enter first name"
             />
             {errors.firstName && <span className="field-error">{errors.firstName}</span>}
@@ -138,7 +150,7 @@ function RegistrationForm({
               name="lastName"
               className="form-input"
               value={formValues.lastName}
-              onChange={onChange}
+              onChange={handleLettersOnly}
               placeholder="Enter last name"
             />
             {errors.lastName && <span className="field-error">{errors.lastName}</span>}
@@ -199,9 +211,11 @@ function RegistrationForm({
             <input
               type="text"
               name="phone"
+              inputMode="numeric"
+              maxLength={10}
               className="form-input"
               value={formValues.phone}
-              onChange={onChange}
+              onChange={handleDigitsOnly}
               placeholder="10 digit phone number"
             />
             {errors.phone && <span className="field-error">{errors.phone}</span>}
@@ -308,7 +322,7 @@ function RegistrationForm({
               name="emergencyContactName"
               className="form-input"
               value={formValues.emergencyContactName}
-              onChange={onChange}
+              onChange={handleLettersOnly}
               placeholder="Emergency contact person"
             />
             {errors.emergencyContactName && (
@@ -323,9 +337,11 @@ function RegistrationForm({
             <input
               type="text"
               name="emergencyContactNumber"
+              inputMode="numeric"
+              maxLength={10}
               className="form-input"
               value={formValues.emergencyContactNumber}
-              onChange={onChange}
+              onChange={handleDigitsOnly}
               placeholder="10 digit emergency phone"
             />
             {errors.emergencyContactNumber && (

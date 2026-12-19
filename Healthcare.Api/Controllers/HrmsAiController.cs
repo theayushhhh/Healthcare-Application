@@ -328,10 +328,10 @@ namespace Healthcare.Api.Controllers
 
         private async Task ApplyApprovedLeaveToAttendanceAsync(LeaveRequest leave)
         {
-            string attStatus = leave.LeaveType == "Unpaid" ? "A" : "L";
+            string attStatus = leave.LeaveType.Equals("Unpaid", StringComparison.OrdinalIgnoreCase) ? "A" : "L";
             for (var dt = leave.FromDate.Date; dt <= leave.ToDate.Date; dt = dt.AddDays(1))
             {
-                if (dt < MinAttendanceDate) continue;
+                if (dt < MinAttendanceDate || dt.DayOfWeek == DayOfWeek.Sunday) continue;
                 var existing = await _db.AttendanceRecords.FirstOrDefaultAsync(a => a.EmployeeId == leave.EmployeeId && a.Date == dt);
                 if (existing == null)
                 {
@@ -347,6 +347,10 @@ namespace Healthcare.Api.Controllers
                 else
                 {
                     existing.Status = attStatus;
+                    existing.InTime = null;
+                    existing.OutTime = null;
+                    existing.HoursWorked = 0;
+                    existing.IsLate = false;
                     existing.IsManualOverride = true;
                 }
             }

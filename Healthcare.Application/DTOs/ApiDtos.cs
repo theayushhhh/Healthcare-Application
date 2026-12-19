@@ -24,11 +24,13 @@ namespace Healthcare.Application.DTOs
     {
         [Required(ErrorMessage = "First name is required.")]
         [MinLength(2, ErrorMessage = "First name must be at least 2 characters.")]
+        [RegularExpression(@"^[A-Za-z\s]+$", ErrorMessage = "First name must contain only alphabets.")]
         [MaxLength(80)]
         public string FirstName { get; set; } = string.Empty;
 
         [Required(ErrorMessage = "Last name is required.")]
         [MinLength(2, ErrorMessage = "Last name must be at least 2 characters.")]
+        [RegularExpression(@"^[A-Za-z\s]+$", ErrorMessage = "Last name must contain only alphabets.")]
         [MaxLength(80)]
         public string LastName { get; set; } = string.Empty;
 
@@ -40,7 +42,7 @@ namespace Healthcare.Application.DTOs
         public string Gender { get; set; } = string.Empty;
 
         [Required(ErrorMessage = "Phone number is required.")]
-        [RegularExpression(@"^\d{10,15}$", ErrorMessage = "Phone number must be 10 to 15 digits.")]
+        [RegularExpression(@"^\d{10}$", ErrorMessage = "Phone number must be exactly 10 digits.")]
         [MaxLength(20)]
         public string Phone { get; set; } = string.Empty;
 
@@ -68,11 +70,12 @@ namespace Healthcare.Application.DTOs
 
         [Required(ErrorMessage = "Emergency contact name is required.")]
         [MinLength(2, ErrorMessage = "Emergency contact name must be at least 2 characters.")]
+        [RegularExpression(@"^[A-Za-z\s]+$", ErrorMessage = "Emergency contact name must contain only alphabets.")]
         [MaxLength(100)]
         public string EmergencyContactName { get; set; } = string.Empty;
 
         [Required(ErrorMessage = "Emergency contact number is required.")]
-        [RegularExpression(@"^\d{10,15}$", ErrorMessage = "Emergency contact number must be 10 to 15 digits.")]
+        [RegularExpression(@"^\d{10}$", ErrorMessage = "Emergency contact number must be exactly 10 digits.")]
         [MaxLength(20)]
         public string EmergencyContactNumber { get; set; } = string.Empty;
     }

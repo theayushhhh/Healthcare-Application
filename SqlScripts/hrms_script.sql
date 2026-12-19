@@ -97,7 +97,7 @@ BEGIN
         l.[CreatedAt]
     FROM [hc].[LeaveRequests] l
     INNER JOIN [hc].[Employees] e ON l.[EmployeeId] = e.[Id]
-    WHERE l.[Status] = N'Pending'
+    WHERE l.[Status] IN (N'Pending', N'Withdraw Pending')
     ORDER BY l.[Id] DESC;
 END;
 GO

@@ -52,7 +52,7 @@ BEGIN
         [FromDate]   DATETIME2 NOT NULL,
         [ToDate]     DATETIME2 NOT NULL,
         [Reason]     NVARCHAR(250) NOT NULL,
-        [Status]     NVARCHAR(20) NOT NULL DEFAULT N'Pending' CHECK ([Status] IN (N'Pending', N'Approved', N'Rejected')),
+        [Status]     NVARCHAR(20) NOT NULL DEFAULT N'Pending' CHECK ([Status] IN (N'Pending', N'Approved', N'Rejected', N'Withdraw Pending', N'Withdrawn')),
         [CreatedAt]  DATETIME2 NOT NULL DEFAULT GETUTCDATE(),
         CONSTRAINT [FK_LeaveRequests_Employees] FOREIGN KEY ([EmployeeId]) REFERENCES [hc].[Employees]([Id]) ON DELETE CASCADE
     );

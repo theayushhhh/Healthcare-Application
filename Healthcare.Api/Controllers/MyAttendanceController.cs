@@ -33,19 +33,27 @@ namespace Healthcare.Api.Controllers
                 return NotFound(new { message = "Employee profile not found." });
             }
 
+            var today = DateTime.Today;
+            bool onApprovedLeave = await _db.LeaveRequests.AnyAsync(l =>
+                l.EmployeeId == emp.Id &&
+                (l.Status == "Approved" || l.Status == "Withdraw Pending") &&
+                l.FromDate.Date <= today &&
+                l.ToDate.Date >= today);
+
             var rec = await _db.AttendanceRecords
-                .FirstOrDefaultAsync(a => a.EmployeeId == emp.Id && a.Date == DateTime.Today);
+                .FirstOrDefaultAsync(a => a.EmployeeId == emp.Id && a.Date == today);
 
             return Ok(new
             {
                 employeeCode = emp.EmpCode,
                 employeeName = emp.FullName,
                 department = emp.Department,
-                todayDate = DateTime.Today.ToString("yyyy-MM-dd"),
+                todayDate = today.ToString("yyyy-MM-dd"),
                 inTime = rec?.InTime,
                 outTime = rec?.OutTime,
                 hoursWorked = rec?.HoursWorked ?? 0,
-                status = rec?.Status
+                status = rec?.Status,
+                onApprovedLeave
             });
         }
 
@@ -63,6 +71,17 @@ namespace Healthcare.Api.Controllers
             }
 
             var today = DateTime.Today;
+            bool onApprovedLeave = await _db.LeaveRequests.AnyAsync(l =>
+                l.EmployeeId == emp.Id &&
+                (l.Status == "Approved" || l.Status == "Withdraw Pending") &&
+                l.FromDate.Date <= today &&
+                l.ToDate.Date >= today);
+
+            if (onApprovedLeave)
+            {
+                return BadRequest(new { message = "You are on approved leave today, so Check In is disabled until your leave ends." });
+            }
+
             var rec = await _db.AttendanceRecords
                 .FirstOrDefaultAsync(a => a.EmployeeId == emp.Id && a.Date == today);
 
@@ -193,6 +212,62 @@ namespace Healthcare.Api.Controllers
             {
                 leave.Id,
                 message = "Leave request submitted to Admin for approval."
+            });
+        }
+
+        [HttpPost("my-leaves/{id}/withdraw")]
+        public async Task<IActionResult> WithdrawMyLeave(int id)
+        {
+            string? role = User.FindFirstValue(ClaimTypes.Role);
+            string empCode = role == "Front Desk" ? "F101" : "A101";
+
+            var emp = await _db.Employees.FirstOrDefaultAsync(e => e.EmpCode == empCode)
+                      ?? await _db.Employees.OrderBy(e => e.Id).FirstOrDefaultAsync();
+            if (emp == null)
+            {
+                return NotFound(new { message = "Employee profile not found." });
+            }
+
+            var leave = await _db.LeaveRequests.FirstOrDefaultAsync(l => l.Id == id && l.EmployeeId == emp.Id);
+            if (leave == null)
+            {
+                return NotFound(new { message = "Leave request not found." });
+            }
+
+            if (leave.Status != "Pending" && leave.Status != "Approved")
+            {
+                return BadRequest(new { message = $"Cannot withdraw a leave with status '{leave.Status}'." });
+            }
+
+            var today = DateTime.Today;
+            if (leave.ToDate.Date < today)
+            {
+                return BadRequest(new { message = "Past leave cannot be withdrawn." });
+            }
+
+            if (leave.FromDate.Date <= today && DateTime.Now.TimeOfDay > new TimeSpan(9, 45, 0))
+            {
+                return BadRequest(new { message = "Withdraw is only allowed up to 9:45 AM for today's leave." });
+            }
+
+            if (leave.Status == "Pending")
+            {
+                leave.Status = "Withdrawn";
+                await _db.SaveChangesAsync();
+                return Ok(new
+                {
+                    leave.Id,
+                    message = "Pending leave request withdrawn."
+                });
+            }
+
+            leave.Status = "Withdraw Pending";
+            await _db.SaveChangesAsync();
+
+            return Ok(new
+            {
+                leave.Id,
+                message = "Withdraw request sent to Admin for approval. Check In will be enabled once Admin approves."
             });
         }
     }

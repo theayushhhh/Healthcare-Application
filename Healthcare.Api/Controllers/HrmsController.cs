@@ -400,6 +400,33 @@ namespace Healthcare.Api.Controllers
                 return NotFound(new { message = "Leave request not found." });
             }
 
+            if (leave.Status == "Withdraw Pending")
+            {
+                if (request.Approve)
+                {
+                    leave.Status = "Withdrawn";
+                    var today = DateTime.Today;
+                    var leaveAtt = await _db.AttendanceRecords
+                        .Where(a => a.EmployeeId == leave.EmployeeId
+                                    && a.Date >= today
+                                    && a.Date >= leave.FromDate.Date
+                                    && a.Date <= leave.ToDate.Date
+                                    && (a.Status == "L" || a.Status == "A")
+                                    && a.InTime == null)
+                        .ToListAsync();
+                    if (leaveAtt.Count > 0)
+                    {
+                        _db.AttendanceRecords.RemoveRange(leaveAtt);
+                    }
+                    await _db.SaveChangesAsync();
+                    return Ok(new { message = "Leave withdraw approved. Employee can now Check In." });
+                }
+
+                leave.Status = "Approved";
+                await _db.SaveChangesAsync();
+                return Ok(new { message = "Leave withdraw rejected. Leave remains approved." });
+            }
+
             leave.Status = request.Approve ? "Approved" : "Rejected";
 
             if (request.Approve)

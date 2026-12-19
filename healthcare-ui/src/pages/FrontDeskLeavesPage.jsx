@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import AlertDialog from "../components/AlertDialog";
-import { createMyLeave, getMyLeaves } from "../services/api";
+import { createMyLeave, getMyLeaves, withdrawMyLeave } from "../services/api";
 
 const emptyLeave = {
   leaveType: "Casual",
@@ -96,6 +96,44 @@ function FrontDeskLeavesPage() {
     }
   }
 
+  async function handleWithdraw(id) {
+    try {
+      const res = await withdrawMyLeave(id);
+      await loadLeaves();
+      setDialog({
+        open: true,
+        type: "success",
+        title: "Leave Withdrawn",
+        message: res.message || "Leave withdrawn. Check In is now enabled.",
+      });
+    } catch (err) {
+      setDialog({
+        open: true,
+        type: "error",
+        title: "Withdraw Unavailable",
+        message: err.message || "Could not withdraw leave request.",
+      });
+    }
+  }
+
+  function getWithdrawState(leave) {
+    if (leave.status !== "Pending" && leave.status !== "Approved") {
+      return { show: false, allowed: false, note: "" };
+    }
+    if (leave.toDate < todayStr) {
+      return { show: false, allowed: false, note: "" };
+    }
+    if (leave.fromDate > todayStr) {
+      return { show: true, allowed: true, note: "" };
+    }
+    const now = new Date();
+    const mins = now.getHours() * 60 + now.getMinutes();
+    if (mins <= 9 * 60 + 45) {
+      return { show: true, allowed: true, note: "" };
+    }
+    return { show: true, allowed: false, note: "Unavailable after 9:45 AM" };
+  }
+
   return (
     <div style={{ display: "grid", gap: "20px" }}>
       <div className="card">
@@ -189,37 +227,57 @@ function FrontDeskLeavesPage() {
                   <th>To</th>
                   <th>Reason</th>
                   <th>Status</th>
+                  <th>Action</th>
                 </tr>
               </thead>
               <tbody>
                 {leaves.length === 0 ? (
                   <tr>
-                    <td colSpan="5" style={{ textAlign: "center", color: "#64748b" }}>
+                    <td colSpan="6" style={{ textAlign: "center", color: "#64748b" }}>
                       No leave requests submitted yet.
                     </td>
                   </tr>
                 ) : (
-                  leaves.map((l) => (
-                    <tr key={l.id}>
-                      <td style={{ fontWeight: 500 }}>{l.leaveType}</td>
-                      <td>{l.fromDate}</td>
-                      <td>{l.toDate}</td>
-                      <td>{l.reason}</td>
-                      <td>
-                        <span
-                          className={`status-badge ${
-                            l.status === "Approved"
-                              ? "status-approved"
-                              : l.status === "Rejected"
-                              ? "status-rejected"
-                              : "status-pending"
-                          }`}
-                        >
-                          {l.status}
-                        </span>
-                      </td>
-                    </tr>
-                  ))
+                  leaves.map((l) => {
+                    const ws = getWithdrawState(l);
+                    return (
+                      <tr key={l.id}>
+                        <td style={{ fontWeight: 500 }}>{l.leaveType}</td>
+                        <td>{l.fromDate}</td>
+                        <td>{l.toDate}</td>
+                        <td>{l.reason}</td>
+                        <td>
+                          <span
+                            className={`status-badge ${l.status === "Approved"
+                                ? "status-approved"
+                                : l.status === "Rejected"
+                                  ? "status-rejected"
+                                  : l.status === "Withdrawn"
+                                    ? "status-withdrawn"
+                                    : "status-pending"
+                              }`}
+                          >
+                            {l.status}
+                          </span>
+                        </td>
+                        <td>
+                          {ws.show && ws.allowed ? (
+                            <button
+                              type="button"
+                              className="btn btn-secondary btn-sm"
+                              onClick={() => handleWithdraw(l.id)}
+                            >
+                              Withdraw
+                            </button>
+                          ) : ws.show ? (
+                            <span style={{ fontSize: "12px", color: "#94a3b8" }}>
+                              {ws.note}
+                            </span>
+                          ) : null}
+                        </td>
+                      </tr>
+                    );
+                  })
                 )}
               </tbody>
             </table>

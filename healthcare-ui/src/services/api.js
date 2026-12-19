@@ -297,3 +297,11 @@ export async function createMyLeave(payload) {
   });
   return handleResponse(response);
 }
+
+export async function withdrawMyLeave(id) {
+  const response = await fetch(`${API_BASE_URL}/hrms/my-leaves/${id}/withdraw`, {
+    method: "POST",
+    headers: getAuthHeaders(),
+  });
+  return handleResponse(response);
+}
